@@ -1,174 +1,222 @@
 # GitHub Repository Explainer
 
-An AI-powered application that helps students and developers understand unfamiliar GitHub repositories through automated code analysis and Generative AI.
+An AI-powered application that helps developers understand GitHub repositories using Retrieval-Augmented Generation (RAG).
 
-## 1. Project Overview
+## Features
+- Analyze public GitHub repositories.
+- Explore repository files.
+- View source code.
+- Ask questions about repository code.
+- Retrieve relevant code chunks using FAISS.
+- Generate AI-powered answers using Gemini.
 
-Understanding an unfamiliar software project can be difficult, especially for beginners. Large repositories contain multiple folders, source files, dependencies, and interconnected components.
+## Tech Stack
+- Python
+- Flask
+- GitHub API
+- Sentence Transformers
+- FAISS
+- Google Gemini API
+- HTML, CSS, JavaScript
 
-GitHub Repository Explainer aims to simplify this process by allowing users to enter a GitHub repository URL and receive an understandable explanation of the project.
+## How It Works
 
-The application will use Generative AI and Retrieval-Augmented Generation (RAG) to analyze repository source code and answer questions based on the actual codebase.
+The application follows a Retrieval-Augmented Generation (RAG) workflow.
 
-## 2. Problem Statement
+### Step 1: Repository Input
+The user enters a public GitHub repository URL through the web interface.
 
-Students and beginner developers often struggle to:
+### Step 2: GitHub API Integration
+The Flask backend uses Python Requests to communicate with the GitHub REST API.
 
-- Understand unfamiliar GitHub projects.
-- Identify the purpose of individual files.
-- Understand how different files interact.
-- Identify technologies and dependencies.
-- Understand complex code.
-- Find relevant code when asking questions about a project.
+It retrieves:
+- Repository metadata.
+- Default branch information.
+- Repository file structure.
+- Supported source file contents.
 
-Our application aims to reduce this learning curve through automated repository analysis and interactive AI explanations.
+### Step 3: Text Extraction and Chunking
+The retrieved source code is processed using LangChain's RecursiveCharacterTextSplitter.
 
-## 3. Proposed Features
+The code is divided into smaller chunks:
+- Chunk size: 500 characters.
+- Chunk overlap: 50 characters.
 
-### Core Features
+This helps preserve context between neighboring code sections.
 
-1. Repository Analysis
-   - Accept a public GitHub repository URL.
-   - Retrieve repository metadata.
-   - Fetch the repository file structure.
+### Step 4: Embedding Generation
+Sentence Transformers converts each code chunk into numerical vector embeddings using:
 
-2. Project Overview
-   - Explain the project's purpose.
-   - Identify programming languages and technologies.
-   - Generate a high-level project summary.
+`sentence-transformers/all-mpnet-base-v2`
 
-3. File-by-File Explanation
-   - Explain individual source files.
-   - Identify important functions and classes.
-   - Describe the responsibilities of different components.
+These embeddings represent the semantic meaning of the code.
 
-4. AI-Powered Code Assistant
-   - Ask questions about the repository.
-   - Retrieve relevant code snippets.
-   - Generate context-aware explanations.
+### Step 5: Vector Storage
+FAISS (Facebook AI Similarity Search) stores the generated embeddings in an in-memory vector index.
 
-5. Architecture Understanding
-   - Explain relationships between files.
-   - Describe the application's execution flow.
-   - Generate a project architecture overview.
+The application uses an IndexFlatL2 index for similarity-based retrieval.
 
-6. Setup Guidance
-   - Identify dependencies.
-   - Explain installation requirements.
-   - Generate project execution instructions based on repository contents.
+### Step 6: Question Processing and Retrieval
+When a user asks a question:
+1. The question is converted into an embedding.
+2. FAISS searches for the most relevant code chunks.
+3. The top matching chunks are retrieved.
+4. The retrieved code is combined into contextual information.
 
-## 4. Technology Stack
+### Step 7: AI Response Generation
+The retrieved context and recent conversation history are passed to Google Gemini.
 
-| Technology | Purpose |
-|---|---|
-| Python | Core programming |
-| GitHub REST API | Retrieve repository information |
-| Requests | HTTP communication |
-| Flask | Backend web framework |
-| HTML & CSS | Frontend interface |
-| Sentence Transformers | Generate embeddings |
-| FAISS | Vector similarity search |
-| RAG | Retrieve relevant repository context |
-| LLM API | Generate AI explanations |
+Gemini generates an answer based on the available repository context.
 
-## 5. Project Architecture
+### Step 8: Display Results
+The generated answer is returned through Flask and displayed in the web interface.
 
-User Input (GitHub Repository URL)
+## Architecture
 
-↓
+User
+  |
+  v
+Frontend (HTML, CSS, JavaScript)
+  |
+  v
+Flask Backend (app.py)
+  |
+  v
+RAG Pipeline (main.py)
+  |
+  +---- GitHub REST API
+  |
+  +---- Text Chunking
+  |
+  +---- Sentence Transformers
+  |
+  +---- FAISS Vector Search
+  |
+  +---- Google Gemini API
+  |
+  v
+Contextual AI Response
+  |
+  v
+Frontend Chat Interface
 
-GitHub REST API
 
-↓
+### File Responsibilities
 
-Repository Metadata and Source Code Retrieval
+- `app.py`: Flask application and API routes.
+- `main.py`: GitHub integration, code processing, embeddings, FAISS retrieval, and Gemini response generation.
+- `templates/final.html`: Frontend user interface.
+- `.env`: Stores the Gemini API key locally.
+- `requirements.txt`: Python project dependencies.
+- `.gitignore`: Prevents sensitive and unnecessary files from being committed.
 
-↓
+## Installation and Setup
 
-Python File Processing
+### Prerequisites
+- Python 3.11
+- Git
+- GitHub account
+- Google Gemini API key
 
-↓
+### Step 1: Clone the Repository
 
-Code Chunking
+```bash
+git clone https://github.com/YOUR_USERNAME/github-repo-explainer.git
+cd github-repo-explainer
+```
 
-↓
+### Step 2: Create a Virtual Environment
 
-Embedding Generation
+```bash
+python -m venv env
+```
 
-↓
+Activate it on Windows:
 
-FAISS Vector Database
+```powershell
+env\Scripts\activate
+```
 
-↓
+### Step 3: Install Dependencies
 
-Relevant Code Retrieval
+```bash
+pip install -r requirements.txt
+```
 
-↓
+### Step 4: Configure API Key
 
-LLM Integration
+Create a `.env` file in the project root directory.
 
-↓
+Add:
 
-Repository-Specific AI Answers
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
 
-↓
+Never upload your `.env` file to GitHub.
 
-Flask Frontend
+### Step 5: Run the Application
 
-## 6. Development Roadmap
+```bash
+python app.py
+```
 
-- [ ] Phase 1: GitHub API integration.
-- [ ] Phase 2: Repository metadata retrieval.
-- [ ] Phase 3: Fetch repository file structure.
-- [ ] Phase 4: Download and process source code.
-- [ ] Phase 5: Implement code chunking.
-- [ ] Phase 6: Generate embeddings.
-- [ ] Phase 7: Implement FAISS vector search.
-- [ ] Phase 8: Integrate an LLM.
-- [ ] Phase 9: Implement repository question-answering using RAG.
-- [ ] Phase 10: Build Flask backend.
-- [ ] Phase 11: Develop frontend interface.
-- [ ] Phase 12: Testing and deployment.
+Open your browser:
 
-## 7. Learning Objectives
+http://127.0.0.1:5001
 
-Through this project, we aim to understand:
+## How to Use
 
-- GitHub REST APIs and HTTP requests.
-- JSON processing and Python data handling.
-- Repository structure and source-code processing.
-- Embeddings and semantic search.
-- Vector databases and RAG architecture.
-- LLM integration and prompt engineering.
-- Backend and frontend communication.
-- Error handling and application deployment.
+1. Open the application in your browser.
+2. Enter a public GitHub repository URL.
+3. Click **Analyze Repository**.
+4. Wait for repository processing to complete.
+5. Browse the available repository files.
+6. Select a file to view its source code.
+7. Ask questions using the AI chat assistant.
+8. Explore the generated explanations based on relevant repository code.
 
-## 8. Current Development Status
+### Example Questions
 
-**Current Phase:** Phase 1 – GitHub API Integration
+- What is the purpose of this repository?
+- Explain the main.py file.
+- How does authentication work in this project?
+- Where is the API integration implemented?
+- Explain the overall application architecture.
+- Which file handles user input?
 
-Initial implementation goal:
+## Limitations
 
-1. Accept a normal GitHub repository URL.
-2. Convert it into the corresponding GitHub API endpoint.
-3. Send an HTTP GET request.
-4. Check the HTTP response status.
-5. Extract repository metadata from the JSON response.
+- Currently supports public GitHub repositories.
+- Repository processing depends on GitHub API availability and network connectivity.
+- Large repositories may require more processing time and memory.
+- Only supported file types are processed.
+- AI responses depend on the retrieved code context and may occasionally be inaccurate.
+- Repository embeddings and chat history are maintained in application memory and are not permanently stored.
 
-Initial test repository:
+## Future Enhancements
 
-https://github.com/psf/requests
+- Support for private GitHub repositories.
+- Persistent conversation history.
+- Database integration.
+- Improved retrieval strategies.
+- Support for larger repositories.
+- Deployment as a publicly accessible web application.
 
-## 9. Development Principles
+## Security
 
-- Understand every component before implementing it.
-- Prefer writing code independently instead of blindly copying.
-- Build the backend and RAG pipeline before focusing on frontend design.
-- Test each component independently.
-- Handle errors and edge cases.
-- Keep explanations grounded in actual repository source code.
-- Avoid unnecessary complexity and unsupported AI-generated claims.
+- Gemini API keys are stored in environment variables.
+- `.env` is excluded through `.gitignore`.
+- Never commit API keys, passwords, or other credentials.
 
-## 10. Final Goal
+## Author
 
-Build a working Generative AI application that helps students and developers explore, understand, and interact with unfamiliar GitHub repositories through intelligent code analysis and context-aware explanations.
+**Teja Ram Uppu**
+
+GitHub: https://github.com/tejaram-uppu
+
+LinkedIn: https://www.linkedin.com/in/tejaram-uppu/
+
+Instagram: tejaramuppu
+## Security
+Never upload your `.env` file or expose your API key.
