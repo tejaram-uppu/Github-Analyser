@@ -1,0 +1,984 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repository Explainer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fc;
+            color: #26344d;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+
+        header {
+            height: 70px;
+            flex-shrink: 0;
+            background: white;
+            border-bottom: 1px solid #e3e9f3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #3478e5;
+        }
+
+        .tagline {
+            color: #78849a;
+            font-size: 13px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .container {
+            display: grid;
+            grid-template-columns: 290px minmax(0, 1fr);
+            gap: 18px;
+            padding: 18px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: white;
+            border: 1px solid #e3e9f3;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        h3 {
+            font-size: 17px;
+            margin-bottom: 15px;
+        }
+
+        .repo-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8e0ed;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .repo-input:focus,
+        .question-input:focus {
+            border-color: #6597e9;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f6c58d;
+            color: #573515;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .analyze-btn:hover {
+            background: #edb474;
+        }
+
+        .analyze-btn:disabled,
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #e7ebf2;
+            margin: 23px 0;
+        }
+
+        /* FILE EXPLORER */
+
+        .file-heading {
+            margin-bottom: 15px;
+        }
+
+        .file-tree {
+            font-size: 14px;
+            overflow-y: auto;
+            max-height: 55vh;
+        }
+
+        .tree-folder,
+        .tree-file {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            cursor: pointer;
+            color: #475773;
+            border-radius: 5px;
+        }
+
+        .tree-folder {
+            color: #ad7a2e;
+            font-weight: bold;
+        }
+
+        .tree-file:hover,
+        .tree-folder:hover {
+            background: #edf3ff;
+        }
+
+        .tree-file.selected {
+            background: #e8f0ff;
+            color: #2869d8;
+            font-weight: bold;
+        }
+
+        .tree-children {
+            padding-left: 14px;
+        }
+
+        .empty-files {
+            color: #8995a9;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .status {
+            color: #71809a;
+            font-size: 13px;
+            margin-top: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        /* WORKSPACE */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 15px;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .workspace.show-code {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        }
+
+        /* CODE PREVIEW */
+
+        .code-panel {
+            display: none;
+            background: white;
+            border: 1px solid #e3e9f3;
+            border-radius: 10px;
+            padding: 18px;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .workspace.show-code .code-panel {
+            display: flex;
+        }
+
+        .code-filename {
+            padding: 12px;
+            background: #edf3ff;
+            color: #2869d8;
+            font-size: 13px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .code-content {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            background: #f7f9fc;
+            border: 1px solid #e5eaf2;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .code-content pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #34425c;
+        }
+        .code-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-code-btn {
+    background: transparent;
+    border: none;
+    font-size: 25px;
+    color: #64748b;
+    cursor: pointer;
+    padding: 2px 10px;
+}
+
+.close-code-btn:hover {
+    color: #e11d48;
+}
+
+        /* CHAT */
+
+        .chat-panel {
+            background: white;
+            border: 1px solid #e3e9f3;
+            border-radius: 10px;
+            padding: 20px;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-heading {
+            border-bottom: 1px solid #e8edf5;
+            padding-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 18px 5px;
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            max-width: 85%;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-message {
+            background: #eef3fc;
+            color: #263b60;
+        }
+
+        .user-message {
+            background: #e1edff;
+            color: #1c4c91;
+            margin-left: auto;
+        }
+
+        .message-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* QUESTION BOX */
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            border-top: 1px solid #e8edf5;
+            padding-top: 15px;
+            flex-shrink: 0;
+        }
+
+        .question-input {
+            flex: 1;
+            min-width: 0;
+            resize: vertical;
+            min-height: 48px;
+            max-height: 140px;
+            padding: 13px;
+            border: 1px solid #d8e0ed;
+            border-radius: 8px;
+            outline: none;
+            font-family: Arial, sans-serif;
+        }
+
+        .send-btn {
+            padding: 14px 20px;
+            background: #3478e5;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .send-btn:hover {
+            background: #2462c5;
+        }
+
+        /* FOOTER */
+
+        footer {
+            flex-shrink: 0;
+            text-align: center;
+            padding: 12px;
+            background: white;
+            border-top: 1px solid #e3e9f3;
+            color: #8290a5;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                flex: none;
+                overflow: visible;
+            }
+
+            .sidebar {
+                max-height: 400px;
+            }
+
+            .workspace,
+            .workspace.show-code {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: visible;
+            }
+
+            .chat-panel {
+                height: 600px;
+            }
+
+            .code-panel {
+                height: 400px;
+            }
+
+            .workspace.show-code .code-panel {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 15px;
+                height: auto;
+                min-height: 65px;
+            }
+
+            .logo {
+                font-size: 17px;
+            }
+
+            .tagline {
+                display: none;
+            }
+
+            .container {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .chat-panel {
+                height: 550px;
+                padding: 14px;
+            }
+
+            .code-panel {
+                height: 350px;
+                padding: 14px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .send-btn {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            GitHub <span>Repository Explainer</span>
+        </div>
+
+        <div class="tagline">
+            Understand any repository with AI
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- LEFT SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <h3>GitHub Repository URL</h3>
+
+            <input
+                type="text"
+                id="repoUrl"
+                class="repo-input"
+                placeholder="https://github.com/username/repo"
+            >
+
+            <button
+                id="analyzeBtn"
+                class="analyze-btn"
+            >
+                Analyze Repository
+            </button>
+
+            <p id="repoStatus" class="status">
+                No repository connected.
+            </p>
+
+            <hr class="divider">
+
+            <h3 class="file-heading">
+                Repository Files
+            </h3>
+
+            <div id="fileTree" class="file-tree">
+
+                <p class="empty-files">
+                    Repository files will appear here
+                    after you analyze a GitHub repository.
+                </p>
+
+            </div>
+
+        </aside>
+
+        <!-- RIGHT WORKSPACE -->
+
+        <main class="workspace" id="workspace">
+
+            <!-- CODE PREVIEW -->
+
+            <section class="code-panel">
+
+                <div class="code-panel-header">
+    <h3>Code Preview</h3>
+    <button type="button" id="closeCodeBtn" class="close-code-btn">×</button>
+</div>
+
+                <div
+                    class="code-filename"
+                    id="codeFilename"
+                >
+                    Select a file
+                </div>
+
+                <div class="code-content">
+
+                    <pre id="codeContent">Click a file in the repository explorer to view its source code.</pre>
+
+                </div>
+
+            </section>
+
+            <!-- AI CHAT -->
+
+            <section class="chat-panel">
+
+                <h3 class="chat-heading">
+                    AI Repository Assistant
+                </h3>
+
+                <div
+                    class="chat-messages"
+                    id="chatMessages"
+                >
+
+                    <div class="message ai-message">
+
+                        <span class="message-label">
+                            AI Assistant
+                        </span>
+
+                        Hello! 👋
+
+                        Enter a public GitHub repository URL
+                        and click Analyze Repository.
+
+                        I'll explore its files and help you
+                        understand the code.
+
+                    </div>
+
+                </div>
+
+                <!-- QUESTION INPUT -->
+
+                <div class="chat-input-area">
+
+                    <textarea
+                        id="questionInput"
+                        class="question-input"
+                        rows="2"
+                        placeholder="Ask anything about your repository..."
+                    ></textarea>
+
+                    <button
+                        id="sendBtn"
+                        class="send-btn"
+                    >
+                        Send
+                    </button>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <footer>
+        Powered by Python, RAG and Gemini
+        | Explore • Learn • Build Better
+    </footer>
+
+    <script>
+
+        // FRONTEND ELEMENTS
+
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const repoUrl = document.getElementById("repoUrl");
+        const repoStatus = document.getElementById("repoStatus");
+        const fileTree = document.getElementById("fileTree");
+        const workspace = document.getElementById("workspace");
+        const codeFilename = document.getElementById("codeFilename");
+        const codeContent = document.getElementById("codeContent");
+        const chatMessages = document.getElementById("chatMessages");
+        const questionInput = document.getElementById("questionInput");
+        const sendBtn = document.getElementById("sendBtn");
+
+        document.getElementById("closeCodeBtn").addEventListener("click", function () {
+    workspace.classList.remove("show-code");
+});
+
+        // TEMPORARY FRONTEND STATE
+
+        let selectedFile = null;
+
+        // SCROLL CHAT TO LATEST MESSAGE
+
+        function scrollChatToBottom() {
+
+            requestAnimationFrame(() => {
+
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: "smooth"
+                });
+
+            });
+
+        }
+
+        // ADD CHAT MESSAGE
+
+        function addMessage(message, sender) {
+
+            const messageBox = document.createElement("div");
+
+            messageBox.className = "message " +
+                (sender === "user" ? "user-message" : "ai-message");
+
+            const label = document.createElement("span");
+
+            label.className = "message-label";
+
+            label.textContent =
+                sender === "user" ? "You" : "AI Assistant";
+
+            messageBox.appendChild(label);
+
+            messageBox.appendChild(document.createTextNode(message));
+
+            chatMessages.appendChild(messageBox);
+
+            scrollChatToBottom();
+
+        }
+
+        // DISPLAY REPOSITORY FILE TREE
+
+        function displayFiles(files) {
+
+            fileTree.replaceChildren();
+
+            if (!files || files.length === 0) {
+
+                fileTree.textContent = "No supported files found.";
+
+                return;
+
+            }
+
+            // Build a nested folder structure from file paths.
+
+            const root = {};
+
+            files.forEach(path => {
+
+                const parts = path.split("/");
+
+                let current = root;
+
+                parts.forEach((part, index) => {
+
+                    if (!current[part]) {
+
+                        current[part] = {
+                            __children: {},
+                            __isFile: index === parts.length - 1
+                        };
+
+                    }
+
+                    current = current[part].__children;
+
+                });
+
+            });
+
+            function renderTree(node, parent, pathPrefix = "") {
+
+                Object.entries(node).forEach(([name, item]) => {
+
+                    const fullPath = pathPrefix
+                        ? pathPrefix + "/" + name
+                        : name;
+
+                    if (item.__isFile) {
+
+                        const button = document.createElement("button");
+
+                        button.className = "tree-file";
+
+                        button.textContent = "📄 " + name;
+
+                        button.addEventListener("click", () => {
+
+                            openFile(fullPath, button);
+
+                        });
+
+                        parent.appendChild(button);
+
+                    } else {
+
+                        const folder = document.createElement("button");
+
+                        folder.className = "tree-folder";
+
+                        folder.textContent = "📁 " + name;
+
+                        const children = document.createElement("div");
+
+                        children.className = "tree-children";
+
+                        folder.addEventListener("click", () => {
+
+                            children.hidden = !children.hidden;
+
+                        });
+
+                        parent.appendChild(folder);
+
+                        parent.appendChild(children);
+
+                        renderTree(item.__children, children, fullPath);
+
+                    }
+
+                });
+
+            }
+
+            renderTree(root, fileTree);
+
+        }
+
+        // ANALYZE REPOSITORY
+
+        analyzeBtn.addEventListener("click", async () => {
+
+            const url = repoUrl.value.trim();
+
+            if (!url) {
+
+                alert("Please enter a GitHub repository URL.");
+
+                return;
+
+            }
+
+            analyzeBtn.disabled = true;
+
+            analyzeBtn.textContent = "Analyzing...";
+
+            repoStatus.textContent = "Connecting to repository...";
+
+            fileTree.textContent = "Loading repository files...";
+
+            selectedFile = null;
+
+            workspace.classList.remove("show-code");
+
+            try {
+
+                const response = await fetch("/api/analyze", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        repo_url: url
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(result.error || "Repository analysis failed.");
+
+                }
+
+                displayFiles(result.files);
+
+                repoStatus.textContent =
+                    "Connected: " + (result.repository_name || url);
+
+                // Clear previous chat only after successful analysis.
+
+                chatMessages.replaceChildren();
+
+                addMessage(
+                    "Repository analyzed successfully! You can now explore its files and ask questions.",
+                    "ai"
+                );
+
+            } catch (error) {
+
+                repoStatus.textContent = error.message;
+
+                fileTree.textContent =
+                    "Could not load repository files.";
+
+                addMessage(
+                    "Repository connection failed: " + error.message,
+                    "ai"
+                );
+
+            } finally {
+
+                analyzeBtn.disabled = false;
+
+                analyzeBtn.textContent = "Analyze Repository";
+
+            }
+
+        });
+
+        // OPEN SELECTED FILE
+
+        async function openFile(path, button) {
+
+            selectedFile = path;
+
+            workspace.classList.add("show-code");
+
+            document.querySelectorAll(".tree-file").forEach(file => {
+
+                file.classList.remove("selected");
+
+            });
+
+            button.classList.add("selected");
+
+            codeFilename.textContent = path;
+
+            codeContent.textContent = "Loading source code...";
+
+            try {
+
+                const response = await fetch("/api/file", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        file_path: path
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(result.error || "Could not load file.");
+
+                }
+
+                // textContent prevents repository code being treated as HTML.
+
+                codeContent.textContent = result.content;
+
+            } catch (error) {
+
+                codeContent.textContent =
+                    "Unable to load source code: " + error.message;
+
+            }
+
+        }
+
+        // ASK AI QUESTION
+
+        async function askQuestion() {
+
+            const question = questionInput.value.trim();
+
+            if (!question) return;
+
+            addMessage(question, "user");
+
+            questionInput.value = "";
+
+            sendBtn.disabled = true;
+
+            sendBtn.textContent = "Thinking...";
+
+            try {
+
+                const response = await fetch("/api/chat", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        question: question,
+
+                        selected_file: selectedFile
+
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(result.error || "Could not generate answer.");
+
+                }
+
+                addMessage(result.answer, "ai");
+
+            } catch (error) {
+
+                addMessage(
+                    "Unable to get an answer: " + error.message,
+                    "ai"
+                );
+
+            } finally {
+
+                sendBtn.disabled = false;
+
+                sendBtn.textContent = "Send";
+
+            }
+
+        }
+
+        sendBtn.addEventListener("click", askQuestion);
+
+        questionInput.addEventListener("keydown", event => {
+
+            if (event.key === "Enter" && !event.shiftKey) {
+
+                event.preventDefault();
+
+                askQuestion();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
